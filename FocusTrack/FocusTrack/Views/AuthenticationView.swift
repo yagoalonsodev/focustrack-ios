@@ -7,9 +7,21 @@
 
 import SwiftUI
 
+enum AuthSheet: Identifiable {
+    case login
+    case register
+    
+    var id: Int {
+        switch self {
+        case .login: return 0
+        case .register: return 1
+        }
+    }
+}
+
 struct AuthenticationView: View {
     @StateObject private var viewModel = AuthenticationViewModel()
-    @State private var showRegisterView = false
+    @State private var activeSheet: AuthSheet?
     
     var body: some View {
         ZStack {
@@ -57,61 +69,43 @@ struct AuthenticationView: View {
                 VStack(spacing: 16) {
                     // Botón de Iniciar Sesión (primario)
                     Button(action: {
-                        viewModel.signIn()
+                        activeSheet = .login
                     }) {
-                        ZStack {
-                            Text("Iniciar Sesión")
-                                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                                .foregroundColor(.white)
-                                .opacity(viewModel.isLoading ? 0 : 1)
-                            
-                            if viewModel.isLoading {
-                                ProgressView()
-                                    .tint(.white)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(
-                            LinearGradient(
-                                colors: [.blue, Color(red: 0.4, green: 0.5, blue: 1.0)],
-                                startPoint: .leading,
-                                endPoint: .trailing
+                        Text("Iniciar Sesión")
+                            .font(.system(size: 18, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 56)
+                            .background(
+                                LinearGradient(
+                                    colors: [.blue, Color(red: 0.4, green: 0.5, blue: 1.0)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
                             )
-                        )
-                        .cornerRadius(16)
-                        .shadow(color: .blue.opacity(0.3), radius: 10, x: 0, y: 5)
+                            .cornerRadius(16)
+                            .shadow(color: .blue.opacity(0.3), radius: 10, x: 0, y: 5)
                     }
-                    .disabled(viewModel.isLoading)
                     
                     // Botón de Registrarse (secundario)
                     Button(action: {
-                        showRegisterView = true
+                        activeSheet = .register
                     }) {
-                        ZStack {
-                            Text("Registrarse")
-                                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                                .foregroundColor(.blue)
-                                .opacity(viewModel.isLoading ? 0 : 1)
-                            
-                            if viewModel.isLoading {
-                                ProgressView()
-                                    .tint(.blue)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(Color.white)
-                                .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 5)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(Color.blue.opacity(0.3), lineWidth: 1.5)
-                        )
+                        Text("Registrarse")
+                            .font(.system(size: 18, weight: .semibold, design: .rounded))
+                            .foregroundColor(.blue)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 56)
+                            .background(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(Color.white)
+                                    .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 5)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(Color.blue.opacity(0.3), lineWidth: 1.5)
+                            )
                     }
-                    .disabled(viewModel.isLoading)
                 }
                 .padding(.horizontal, 32)
                 .padding(.bottom, 50)
@@ -125,8 +119,17 @@ struct AuthenticationView: View {
                     .padding(.bottom, 40)
             }
         }
-        .sheet(isPresented: $showRegisterView) {
-            RegisterView()
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .login:
+                LoginView(activeSheet: $activeSheet)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+            case .register:
+                RegisterView(activeSheet: $activeSheet)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+            }
         }
     }
 }

@@ -12,6 +12,8 @@ struct HomeView: View {
     @State private var isLoggingOut = false
     @State private var showLogoutError = false
     @State private var errorMessage = ""
+    @State private var isAnimating = false
+    @State private var isPulsing = false
     
     var body: some View {
         ZStack {
@@ -40,10 +42,17 @@ struct HomeView: View {
                                 endPoint: .bottomTrailing
                             )
                         )
+                        .scaleEffect((isAnimating ? 1.0 : 0.5) * (isPulsing ? 1.05 : 1.0))
+                        .opacity(isAnimating ? 1.0 : 0)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.1), value: isAnimating)
+                        .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: isPulsing)
                     
                     Text("¡Bienvenido!")
                         .font(.system(size: 42, weight: .bold, design: .rounded))
                         .foregroundColor(.primary)
+                        .offset(y: isAnimating ? 0 : 20)
+                        .opacity(isAnimating ? 1.0 : 0)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.2), value: isAnimating)
                     
                     if let user = authService.currentUser {
                         VStack(spacing: 8) {
@@ -56,6 +65,9 @@ struct HomeView: View {
                                 .foregroundColor(.secondary)
                         }
                         .padding(.top, 8)
+                        .offset(y: isAnimating ? 0 : 20)
+                        .opacity(isAnimating ? 1.0 : 0)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.3), value: isAnimating)
                     }
                     
                     Text("Has iniciado sesión correctamente en FocusTrack")
@@ -64,6 +76,9 @@ struct HomeView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
                         .padding(.top, 8)
+                        .offset(y: isAnimating ? 0 : 20)
+                        .opacity(isAnimating ? 1.0 : 0)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.4), value: isAnimating)
                 }
                 
                 Spacer()
@@ -85,6 +100,9 @@ struct HomeView: View {
                     )
                 }
                 .padding(.horizontal, 32)
+                .scaleEffect(isAnimating ? 1.0 : 0.9)
+                .opacity(isAnimating ? 1.0 : 0)
+                .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.5), value: isAnimating)
                 
                 // Botón de Cerrar Sesión
                 Button(action: {
@@ -118,6 +136,18 @@ struct HomeView: View {
                 .disabled(isLoggingOut)
                 .padding(.horizontal, 32)
                 .padding(.bottom, 50)
+                .offset(y: isAnimating ? 0 : 30)
+                .opacity(isAnimating ? 1.0 : 0)
+                .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.6), value: isAnimating)
+            }
+        }
+        .onAppear {
+            withAnimation {
+                isAnimating = true
+            }
+            // Iniciar el pulso después de que termine la animación de entrada
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                isPulsing = true
             }
         }
         .alert("Error al cerrar sesión", isPresented: $showLogoutError) {
