@@ -9,6 +9,7 @@ import SwiftUI
 
 struct AuthenticationView: View {
     @StateObject private var viewModel = AuthenticationViewModel()
+    @State private var showRegisterView = false
     
     var body: some View {
         ZStack {
@@ -85,7 +86,7 @@ struct AuthenticationView: View {
                     
                     // Botón de Registrarse (secundario)
                     Button(action: {
-                        viewModel.signUp()
+                        showRegisterView = true
                     }) {
                         ZStack {
                             Text("Registrarse")
@@ -123,6 +124,9 @@ struct AuthenticationView: View {
                     .padding(.horizontal, 40)
                     .padding(.bottom, 40)
             }
+        }
+        .sheet(isPresented: $showRegisterView) {
+            RegisterView()
         }
     }
 }
