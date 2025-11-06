@@ -27,16 +27,26 @@ struct FocusTrackApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
+            ZStack {
                 if authService.isAuthenticated {
                     HomeView()
                         .environmentObject(authService)
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 0.95)).combined(with: .move(edge: .trailing)),
+                            removal: .opacity.combined(with: .scale(scale: 1.05)).combined(with: .move(edge: .leading))
+                        ))
+                        .zIndex(1)
                 } else {
                     AuthenticationView()
                         .environmentObject(authService)
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 0.95)).combined(with: .move(edge: .leading)),
+                            removal: .opacity.combined(with: .scale(scale: 1.05)).combined(with: .move(edge: .trailing))
+                        ))
+                        .zIndex(0)
                 }
             }
-            .animation(.easeInOut, value: authService.isAuthenticated)
+            .animation(.spring(response: 0.6, dampingFraction: 0.8, blendDuration: 0), value: authService.isAuthenticated)
         }
         .modelContainer(sharedModelContainer)
     }

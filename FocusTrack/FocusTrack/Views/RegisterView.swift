@@ -10,6 +10,8 @@ import SwiftUI
 struct RegisterView: View {
     @StateObject private var viewModel = RegisterViewModel()
     @Environment(\.dismiss) private var dismiss
+    @Binding var activeSheet: AuthSheet?
+    @State private var isAnimating = false
     
     var body: some View {
         ZStack {
@@ -38,16 +40,23 @@ struct RegisterView: View {
                                 )
                             )
                             .padding(.top, 60)
+                            .scaleEffect(isAnimating ? 1.0 : 0.5)
+                            .opacity(isAnimating ? 1.0 : 0)
                         
                         Text("Crear Cuenta")
                             .font(.system(size: 36, weight: .bold, design: .rounded))
                             .foregroundColor(.primary)
+                            .offset(y: isAnimating ? 0 : 20)
+                            .opacity(isAnimating ? 1.0 : 0)
                         
                         Text("Completa tus datos para comenzar")
                             .font(.system(size: 15, weight: .regular, design: .rounded))
                             .foregroundColor(.secondary)
+                            .offset(y: isAnimating ? 0 : 20)
+                            .opacity(isAnimating ? 1.0 : 0)
                     }
                     .padding(.bottom, 20)
+                    .animation(.spring(response: 0.6, dampingFraction: 0.8), value: isAnimating)
                     
                     // Formulario
                     VStack(spacing: 20) {
@@ -91,6 +100,9 @@ struct RegisterView: View {
                         )
                     }
                     .padding(.horizontal, 32)
+                    .offset(y: isAnimating ? 0 : 30)
+                    .opacity(isAnimating ? 1.0 : 0)
+                    .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1), value: isAnimating)
                     
                     // Mensaje de error
                     if let errorMessage = viewModel.errorMessage {
@@ -163,6 +175,9 @@ struct RegisterView: View {
                     .disabled(!viewModel.isFormValid || viewModel.isLoading)
                     .padding(.horizontal, 32)
                     .padding(.top, 8)
+                    .offset(y: isAnimating ? 0 : 30)
+                    .opacity(isAnimating ? 1.0 : 0)
+                    .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.2), value: isAnimating)
                     
                     // Link para iniciar sesión
                     HStack(spacing: 4) {
@@ -171,7 +186,9 @@ struct RegisterView: View {
                             .foregroundColor(.secondary)
                         
                         Button(action: {
-                            dismiss()
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                activeSheet = .login
+                            }
                         }) {
                             Text("Inicia sesión")
                                 .font(.system(size: 15, weight: .semibold))
@@ -179,14 +196,21 @@ struct RegisterView: View {
                         }
                     }
                     .padding(.bottom, 40)
+                    .opacity(isAnimating ? 1.0 : 0)
+                    .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.3), value: isAnimating)
                 }
+            }
+        }
+        .onAppear {
+            withAnimation {
+                isAnimating = true
             }
         }
         .onChange(of: viewModel.registrationSuccess) { success in
             if success {
                 // Pequeño delay para que el usuario vea que se completó
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    dismiss()
+                    activeSheet = nil
                 }
             }
         }
@@ -273,6 +297,6 @@ struct CustomSecureField: View {
 }
 
 #Preview {
-    RegisterView()
+    RegisterView(activeSheet: .constant(.register))
 }
 
