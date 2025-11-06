@@ -10,6 +10,8 @@ import SwiftData
 
 @main
 struct FocusTrackApp: App {
+    @StateObject private var authService = AuthService.shared
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -25,7 +27,16 @@ struct FocusTrackApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AuthenticationView()
+            Group {
+                if authService.isAuthenticated {
+                    HomeView()
+                        .environmentObject(authService)
+                } else {
+                    AuthenticationView()
+                        .environmentObject(authService)
+                }
+            }
+            .animation(.easeInOut, value: authService.isAuthenticated)
         }
         .modelContainer(sharedModelContainer)
     }
