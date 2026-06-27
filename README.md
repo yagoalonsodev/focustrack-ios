@@ -1,14 +1,14 @@
 # FocusTrack — iOS
 
-## Ecosistema FocusTrack (c0k0mesta)
+## Ecosistema FocusTrack
 
-Plataforma full-stack de **gestión de inventario y stock**. Proyecto del ciclo **DAM** (La Salle Gràcia).
+Plataforma full-stack de **gestión de inventario y stock**. Proyecto del ciclo **DAM** (La Salle Gràcia), desarrollado en equipo.
 
 | Repositorio | Rol | Stack |
 |-------------|-----|-------|
-| [**c0k0mesta**](https://github.com/yagoalonsodev/c0k0mesta) | Índice y arquitectura | — |
-| [**c0k0mesta-api**](https://github.com/yagoalonsodev/c0k0mesta-api) | Backend REST | Laravel 11, PHP, Sanctum |
-| [**c0k0mesta-ios**](https://github.com/yagoalonsodev/c0k0mesta-ios) | App iOS | Swift, SwiftUI, MVVM |
+| [**focustrack**](https://github.com/focustrack/focustrack) | Índice y arquitectura | — |
+| [**focustrack-api**](https://github.com/focustrack/focustrack-api) | Backend REST | Laravel 11, PHP, Sanctum |
+| [**focustrack-ios**](https://github.com/focustrack/focustrack-ios) | App iOS | Swift, SwiftUI, MVVM |
 
 > **Este repositorio:** cliente iOS nativo — pantallas de autenticación (login / registro) y home conectadas a la API.
 
@@ -35,7 +35,7 @@ Usa la IP de tu Mac si pruebas en dispositivo físico.
 
 ## Arranque
 
-1. Levanta **c0k0mesta-api** en local.
+1. Levanta **focustrack-api** en local.
 2. Abre `FocusTrack/FocusTrack.xcodeproj` en Xcode.
 3. Ejecuta en simulador o dispositivo.
 
